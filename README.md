@@ -1,20 +1,24 @@
-# 📝 Text Analyzer (Python + Tkinter)
+# Text Analyzer (Python + Tkinter)
 
-![Python](https://img.shields.io/badge/Python-3.7-blue)
-![Tkinter](https://img.shields.io/badge/GUI-Tkinter-green)
-![Standard Library](https://img.shields.io/badge/Dependencies-None-orange)
+![Python](httpsimg.shields.iobadgePython-3.7-blue)
+![Tkinter](httpsimg.shields.iobadgeGUI-Tkinter-green)
+![Standard Library](httpsimg.shields.iobadgeDependencies-None-orange)
 
 ## About the Project
 
-Text Analyzer is a desktop application built with **Python** and **Tkinter** for analyzing text files.
+Text Analyzer is a desktop application built with Python and Tkinter for analyzing text files.
 
-The application reads a text file and displays basic statistics, including line count, total word count, filtered word count, and character count. It also identifies the most frequently used words while allowing users to exclude common or custom words from the analysis.
+The application reads a selected `.txt` file and displays basic statistics, including line count, total word count before exclusions, filtered word count, and character count.
+
+It also identifies the ten most frequently used words while allowing users to exclude common English words and define their own exclusion list.
+
+The application remembers the last selected file, so users can adjust their exclusions and re-analyze the same file without selecting it again.
 
 ## Screenshots
 
 ### Main Window
 
-![Main Window](screenshots/main-window.png)
+![Main Window](screenshotsmain-window.png)
 
 ## Features
 
@@ -22,103 +26,160 @@ The application reads a text file and displays basic statistics, including line 
 - Count lines in a text file.
 - Display the total word count before exclusions.
 - Display the filtered word count after exclusions.
-- Count characters in a text file.
+- Count characters in the original text.
 - Display the top 10 most common words after exclusions.
 - Automatically exclude common English stop words.
 - Add custom words to the exclusion list.
-- Double-click a word to add it to the exclusion list.
-- Re-analyze the file after changing excluded words.
-- Read UTF-8 and UTF-16 text files with supported byte order marks.
+- Double-click a word in the results list to add it to the exclusion list.
+- Re-analyze the last selected file without reopening the file dialog.
+- Read UTF-8 and UTF-16 text files using supported Unicode encoding formats.
+- Display an error when the selected file cannot be decoded using the supported encodings.
 - Simple offline desktop interface.
 
 ## Technologies Used
 
-- Python 3.7
-- Tkinter
+- Python 3.7+
+- Tkinter and ttk
 - Regular Expressions (`re`)
 - Collections (`Counter`)
 - pathlib
 
 ## Requirements
 
-- Python **3.7**
+- Python 3.7 or newer.
+- Tkinter, which is normally included with standard Python installations.
 
-No external packages are required. The application uses only Python's standard library.
+No external Python packages are required. The application uses only Python's standard library.
 
 ## Project Structure
 
 ```text
-text-analyzer-python/
+text-analyzer-python
 ├── text_analyzer.py
-├── data/
+├── data
 │   └── sample.txt
-├── screenshots/
+├── screenshots
 │   └── main-window.png
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
+
+The application creates the `data` directory automatically when it starts. The sample text file is optional and can be used for testing.
 
 ## Installation
 
 1. Clone this repository.
-2. Run the application:
+2. Open the project in your Python IDE.
+3. Run the application
 
 ```bash
 python text_analyzer.py
 ```
 
-3. Click **Select Text File**.
-4. Choose a `.txt` file.
-5. Review the text statistics and most common words.
-
-## Sample Data
-
-A `sample.txt` file is included in the `data/` folder for testing the application.
-
-The sample text can be replaced with another `.txt` file to test the analyzer with different types of content.
+4. Click Select Text File.
+5. Choose a `.txt` file.
+6. Review the statistics and top ten words.
 
 ## How It Works
 
-The application reads the selected text file and:
+### 1. Selecting a File
 
-1. Attempts to decode the file using UTF-8, then UTF-16.
-2. Counts the lines and characters in the original text.
-3. Extracts all words from the text.
-4. Calculates the total word count before exclusions.
-5. Removes default English stop words.
-6. Removes any custom excluded words entered by the user.
-7. Calculates the filtered word count.
-8. Identifies the 10 most frequently used remaining words.
-9. Displays the results in the application.
+Click Select Text File to open the file dialog and choose a `.txt` file.
 
-### Understanding the Word Counts
+The application displays the selected filename and analyzes its contents.
 
-The application displays two word counts:
+### 2. Reading the File
 
-- **Words (all):** The total number of words detected in the original text, before exclusions.
-- **Words (after exclusions):** The number of words remaining after default stop words and user-defined excluded words are removed.
+The application attempts to read text files using
 
-The top 10 most common words are calculated using the filtered words.
+- UTF-8 with BOM support `utf-8-sig`
+- UTF-16 `utf-16`
 
-### Text Encoding
+If neither encoding works, the application displays an error asking the user to save the file using UTF-8 encoding.
 
-The application attempts to read text files using:
+The application does not use Latin-1 as a fallback because Latin-1 can decode almost any byte sequence, potentially producing incorrectly interpreted text without reporting an error.
 
-- **UTF-8:** Including files with a UTF-8 byte order mark.
-- **UTF-16:** Files containing a UTF-16 byte order mark.
+### 3. Counting Words
 
-If neither encoding works, the application displays an error and asks the user to save the file using UTF-8 encoding.
+The application extracts words using a regular expression
 
-The application does not attempt to guess legacy encodings such as Latin-1, because doing so can produce readable-looking but incorrect text.
+```python
+re.findall(rbw+b, text.lower())
+```
+
+The text is converted to lowercase so that words with different capitalization are counted together.
+
+### 4. Excluding Words
+
+A predefined collection of common English words is excluded automatically.
+
+Users can also enter their own words in the exclusion field, separated by commas.
+
+For example
+
+```text
+you, your, ai, like
+```
+
+The application combines the custom words with the default stop words and removes them before calculating the filtered word count and word frequencies.
+
+### 5. Understanding the Statistics
+
+The application displays four statistics
+
+- Lines The number of lines returned by Python's `splitlines()` method.
+- Words (all) The total number of words extracted before exclusions.
+- Words (after exclusions) The number of words remaining after default and custom exclusions.
+- Characters The length of the original text, including spaces and punctuation.
+
+The distinction between the two word counts is important. The filtered count does not represent every word in the original document.
+
+The top ten words are calculated using only the words remaining after exclusions.
+
+### 6. Re-analyzing the Selected File
+
+After a file has been analyzed, the Re-analyze File button becomes available.
+
+Users can change the exclusion list and click this button to update the results without selecting the file again.
+
+The application remembers the last selected file path during the current session.
+
+### 7. Double-Clicking Words to Exclude Them
+
+Users can double-click a word in the top-ten list to add it to the custom exclusion field.
+
+After adding the word, click Re-analyze File to refresh the statistics and frequency list.
+
+This makes it easier to refine the analysis without typing every unwanted word manually.
+
+## Testing
+
+The development version was tested with
+
+- Python 3.7.3
+- Python 3.14.10
+
+Suggested checks
+
+1. Analyze a UTF-8 text file containing accented characters.
+2. Confirm that the total word count is greater than or equal to the filtered word count.
+3. Add a custom exclusion and re-analyze the file.
+4. Double-click a word in the top-ten list and confirm that it is added to the exclusion field.
+5. Test a UTF-16 text file with a byte order mark.
+6. Test an unsupported encoding and confirm that an error is displayed.
 
 ## Future Improvements
 
-- Add sentence counting.
-- Add average word length.
-- Add reading-time estimation.
-- Add a word-frequency chart.
-- Add support for additional file formats.
-- Add text search and highlighting.
-- Add an option to export analysis results.
-- Add support for more text encodings.
+- Add sentence and paragraph counting.
+- Calculate average word length.
+- Estimate reading time.
+- Display a word-frequency chart.
+- Export analysis results to CSV.
+- Support additional text-based file formats.
+- Add language-specific stop-word lists.
+- Improve word recognition for contractions and hyphenated words.
 
+## License
+
+This project is available for learning and personal use. Add a license file if you intend to distribute it under a specific open-source license.
