@@ -1,8 +1,8 @@
 # Text Analyzer (Python + Tkinter)
 
-![Python](https//img.shields.io/badge/Python-3.7-blue)
-![Tkinter](https//img.shields.io/badge/GUI-Tkinter-green)
-![Standard Library](https//img.shields.io/badge/Dependencies-None-orange)
+![Python](https://img.shields.io/badge/Python-3.7-blue)
+![GUI](https://img.shields.io/badge/GUI-Tkinter-green)
+![Data](https://img.shields.io/badge/Dependencies-None-orange)
 
 ## About the Project
 
