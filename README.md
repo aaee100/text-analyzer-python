@@ -54,15 +54,16 @@ No external Python packages are required. The application uses only Python's sta
 ## Project Structure
 
 ```text
-text-analyzer-python
+text-analyzer-python/
 ├── text_analyzer.py
-├── data
-│   └── sample.txt
-├── screenshots
-│   └── main-window.png
+├── README.md
+├── building-text-analyzer-python-tkinter.md
 ├── requirements.txt
 ├── .gitignore
-└── README.md
+├── data/
+│   └── sample.txt
+└── screenshots/
+    └── main-window.png
 ```
 
 The application creates the `data` directory automatically when it starts. The sample text file is optional and can be used for testing.
