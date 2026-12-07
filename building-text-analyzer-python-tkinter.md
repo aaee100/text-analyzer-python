@@ -188,6 +188,7 @@ The project can be organized as follows:
 text-analyzer-python/
 ├── text_analyzer.py
 ├── README.md
+├── building-text-analyzer-python-tkinter.md
 ├── requirements.txt
 ├── .gitignore
 ├── data/
